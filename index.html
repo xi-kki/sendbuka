@@ -6,26 +6,24 @@
   <title>SendBuka: pay food suppliers from a chat (testnet demo)</title>
   <meta name="description" content="Type a message or snap an account number to pay a food supplier. A Stellar testnet demo. No real money moves.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ff6b35'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <p class="banner">Testnet demo. No real money moves.</p>
-  <header>
-    <strong class="logo">sendbuka</strong>
-    <a href="#try">Try it</a>
-  </header>
-
   <main>
     <section class="hero">
-      <h1>Pay your supplier <em>like you text</em></h1>
-      <p>For food vendors. Send a message or snap the account number, check the details, confirm.</p>
-      <a class="cta" href="#try">Try the demo</a>
-    </section>
-
-    <section id="try" class="try">
-      <div class="phone">
-        <div class="bar">SendBuka <span>demo chat</span></div>
-        <ul id="log" aria-live="polite"></ul>
+      <div class="pitch">
+        <p class="logo">sendbuka</p>
+        <h1>Pay your supplier like you text</h1>
+        <p class="sub">Write in English or Pidgin, or snap the account number. Nothing moves until you confirm.</p>
+        <a class="cta" href="#text">Try it now</a>
+      </div>
+      <div class="device" id="try">
+        <div class="screen">
+          <div class="status" aria-hidden="true"><span>9:41</span><i></i><b></b></div>
+          <div class="bar"><span class="avatar" aria-hidden="true">sb</span><div><strong>SendBuka</strong><span>payment assistant, demo</span></div></div>
+          <ul id="log" aria-live="polite"></ul>
         <div class="chips">
           <button type="button" data-say="send 5k to 0123456789 opay">Send 5k</button>
           <button type="button" data-say="balance">Balance</button>
@@ -43,19 +41,25 @@
           <input id="text" autocomplete="off" maxlength="120" placeholder="send 5k to 0123456789 opay" aria-label="Message">
           <button type="submit">Send</button>
         </form>
+          <div class="homebar" aria-hidden="true"></div>
+        </div>
       </div>
+    </section>
 
-      <ol class="steps">
-        <li><b>Say it or snap it.</b> Type or speak the payment, or add a photo of the account number.</li>
-        <li><b>Check it.</b> Nothing moves until you confirm.</li>
-        <li><b>See the proof.</b> Each payment is a real transaction on Stellar testnet.</li>
-      </ol>
+    <section class="say">
+      <h2>Say it your way</h2>
+      <dl>
+        <div><dt>abeg give Mama Put 3k</dt><dd>Finds your saved supplier and shows the payment for you to check.</dd></div>
+        <div><dt>save 0123456789 opay as Mama Put</dt><dd>Remembers the supplier on this device.</dd></div>
+        <div><dt>how much I get?</dt><dd>Reads your test balance.</dd></div>
+        <div><dt>wetin I pay last?</dt><dd>Looks through your recent demo payments.</dd></div>
+      </dl>
     </section>
 
     <section class="truth">
       <h2>What is real here</h2>
-      <p><b>Real:</b> a test wallet, test USDC and testnet transactions you can open in a block explorer. Photos are read on your device. An AI model (on Groq) reads free-form messages, with long account numbers hidden first. It can prepare a payment but cannot send one. Voice uses your browser’s speech service, which may send audio off your device.</p>
-      <p><b>Not real:</b> the bank payout, the exchange rate and the money. Account names are not checked. This is not on WhatsApp yet.</p>
+      <div><h3>Real</h3><p>A test wallet, test USDC and testnet transactions you can open in a block explorer. Photos are read on your device. An AI model (on Groq) reads free-form messages, with long account numbers hidden first. It can prepare a payment but cannot send one. Voice uses your browser’s speech service, which may send audio off your device.</p></div>
+      <div><h3>Not real</h3><p>The bank payout, the exchange rate and the money. Account names are not checked. This is not on WhatsApp yet.</p></div>
     </section>
   </main>
 

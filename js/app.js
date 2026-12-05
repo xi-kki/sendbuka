@@ -43,6 +43,7 @@ function actions(li) {
     row.append(b);
   }
   li.append(row);
+  log.scrollTop = log.scrollHeight; // keep Confirm and Cancel in view
 }
 const closeActions = () => log.querySelectorAll('.row').forEach(n => n.remove());
 
@@ -76,7 +77,9 @@ const tools = createTools({
 });
 
 async function ask(messages) {
-  const r = await fetch('/api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages }) });
+  const post = () => fetch('/api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages }) });
+  let r = await post();
+  if (r.status === 502) r = await post(); // the model host sometimes fails once
   if (!r.ok) throw new Error(r.status === 429 ? 'The assistant is busy.' : 'The assistant is not available.');
   return (await r.json()).message;
 }
@@ -93,7 +96,7 @@ async function agent(text, fallback) {
     const starts = turn.flatMap((m, i) => (m.role === 'user' ? [i] : []));
     chat = turn.slice(starts.at(-3) ?? 0);
     if (JSON.stringify(chat).length > 5000) chat = [];
-    if (!prepared) bubble(vault.show(reply));
+    if (!prepared) bubble(vault.show(reply).replace(/\*\*/g, ''));
   } catch (e) {
     chat = [];
     if (!prepared) bubble(`${plain(e)}\n${fallback}`);
