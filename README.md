@@ -7,7 +7,7 @@ Live: https://sendbuka.vercel.app
 Food vendors pay suppliers by copying account numbers into banking apps. SendBuka lets them say or snap the payment, check it and confirm.
 
 ## Agent
-Exact commands run by fixed rules. Anything else goes to an AI model (`openai/gpt-oss-20b` on Groq) that can use five tools: prepare a payment, save a supplier, list suppliers, list history, check balance. It has no tool that confirms or sends. Needs `GROQ_API_KEY` set on the server (`api/agent.js`).
+Exact commands run by fixed rules. Anything else goes to an AI model (`openai/gpt-oss-20b` on Groq) that can use five tools: prepare a payment, save a supplier, list suppliers, list history, check balance. It has no tool that confirms or sends. Needs `GROQ_API_KEY` set on the server (`api/agent.js`). The endpoint allows 20 requests a minute per address on each server instance; this is not a hard cap.
 
 ## Privacy
 - Free-form messages are sent to Groq. Runs of 9 or more digits are replaced with tokens first; names and amounts are sent as typed.

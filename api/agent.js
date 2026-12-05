@@ -30,10 +30,21 @@ const sameOrigin = ({ origin, host }) => {
   try { return new URL(origin).host === host; } catch { return false; }
 };
 
+// Best effort: counted per server instance, so it slows abuse but is not a hard cap.
+const LIMIT = 20, WINDOW = 60000, hits = new Map();
+const tooMany = (ip, now = Date.now()) => {
+  const recent = (hits.get(ip) ?? []).filter(t => now - t < WINDOW);
+  if (hits.size > 5000) hits.clear();
+  hits.set(ip, [...recent, now].slice(-LIMIT - 1));
+  return recent.length >= LIMIT;
+};
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   if (!sameOrigin(req.headers)) return res.status(403).json({ error: 'Forbidden' });
+  const ip = req.headers['x-real-ip'];
+  if (ip && tooMany(ip)) return res.status(429).json({ error: 'Too many requests' });
   const messages = req.body?.messages;
   if (!valid(messages)) return res.status(400).json({ error: 'Bad request' });
   if (!process.env.GROQ_API_KEY) return res.status(503).json({ error: 'Agent is off' });

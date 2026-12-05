@@ -96,3 +96,9 @@ test('saved bank is found when the model passes the account token', async () => 
   await tools.prepare_payment({ to: 'ACCT_1', amount_ngn: 3000 });
   assert.equal(state.pending.bank, 'OPay');
 });
+test('api limits one address to 20 requests a minute', async () => {
+  const headers = { 'x-real-ip': '203.0.113.9' };
+  for (let i = 0; i < 20; i++) assert.equal((await call({ headers, body: {} })).code, 400);
+  assert.equal((await call({ headers, body: {} })).code, 429);
+  assert.equal((await call({ headers: { 'x-real-ip': '203.0.113.10' }, body: {} })).code, 400);
+});
