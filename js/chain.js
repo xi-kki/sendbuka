@@ -68,8 +68,9 @@ export async function balance() {
   return Number(account && holds(account)?.balance || 0);
 }
 
-export async function pay(amount, memo) {
+// The recipient's bank details stay off-chain: anything in a transaction is public for good.
+export async function pay(amount) {
   const { user, desk } = keys();
   const account = await load(user.publicKey());
-  return submit(account, user, [S().Operation.payment({ destination: desk.publicKey(), asset: usdc(), amount })], memo);
+  return submit(account, user, [S().Operation.payment({ destination: desk.publicKey(), asset: usdc(), amount })], 'sendbuka demo');
 }

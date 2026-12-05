@@ -11,6 +11,9 @@ let photoAccount = null;
 let wallet = null; // setup promise
 let busy = false;
 
+// Network failures get plain words; our own errors already have them.
+const plain = e => (e?.response || /fetch|network|timeout/i.test(e?.message) ? 'Stellar testnet did not answer.' : e.message);
+
 function bubble(text, from = 'bot', link) {
   const li = document.createElement('li');
   li.className = from;
@@ -63,13 +66,13 @@ async function confirm() {
     await connect();
     const amount = toUsdc(order.ngn);
     if (Number(amount) > await chain.balance()) throw new Error('Not enough test USDC for that.');
-    const hash = await chain.pay(amount, `ng ${order.account}`);
+    const hash = await chain.pay(amount);
     wait.remove();
     bubble(`Sent ${Number(amount).toFixed(2)} test USDC to the demo payout desk.\nBank payout of ${naira(order.ngn)} to ${order.account} (${order.bank}) is SIMULATED. No real money moved.\n`, 'bot', { href: chain.explorer(hash), label: 'View the transaction' });
   } catch (e) {
     wait.remove();
     // A timeout can mean the payment still went through, so never claim it failed outright.
-    bubble(`${e?.response ? 'Stellar did not confirm the payment.' : e.message}\nSend "balance" to check before you try again.`);
+    bubble(`${plain(e)}\nSend "balance" to check before you try again.`);
   }
 }
 
@@ -94,7 +97,13 @@ async function run(text) {
     return void bubble(`You have ${have.toFixed(2)} test USDC (about ${naira(have * NGN_PER_USDC)} at the demo rate).`);
   }
   if (cmd.type === 'help') return void bubble(HELP);
-  if (cmd.type === 'error') return void bubble(cmd.message);
+  if (cmd.type === 'error') {
+    // A rejected payment message may be a correction: never leave the older order waiting.
+    closeActions();
+    const dropped = pending ? '\nYour earlier payment was dropped. Nothing was sent.' : '';
+    pending = photoAccount = null;
+    return void bubble(cmd.message + dropped);
+  }
   const amount = text.trim().match(/^₦?([\d,]+k?)$/i);
   if (photoAccount && amount) return run(`send ${amount[1]} to ${photoAccount}`);
   bubble(`I did not get that.\n${HELP}`);
@@ -105,7 +114,7 @@ async function handle(text) {
   busy = true;
   bubble(text === 'yes' ? 'Confirm' : text, 'me');
   try { await run(text); }
-  catch (e) { bubble(e?.response ? 'Stellar testnet did not answer. Try again.' : e.message); }
+  catch (e) { bubble(`${plain(e)} Try again.`); }
   finally { busy = false; }
 }
 
@@ -168,5 +177,5 @@ const status = bubble('Setting up your test wallet…');
 if (!window.StellarSdk) status.textContent = 'The Stellar library did not load. Check your connection and reload.';
 else connect().then(
   w => { status.textContent = `Test wallet ready: ${w.usdc.toFixed(2)} test USDC.\n${w.address.slice(0, 6)}…${w.address.slice(-6)}`; },
-  e => { status.textContent = `Wallet setup failed. ${e?.response ? 'Stellar testnet did not answer.' : e.message} Send "balance" to retry.`; }
+  e => { status.textContent = `Wallet setup failed. ${plain(e)} Send "balance" to retry.`; }
 );

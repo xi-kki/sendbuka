@@ -2,6 +2,14 @@
 
 Pay a food supplier from a chat. A **Stellar testnet demo**: no real money moves.
 
+Live: https://sendbuka.vercel.app
+
+Food vendors pay suppliers by copying account numbers into banking apps. SendBuka lets them say or snap the payment, check it and confirm.
+
+## Privacy
+- Bank account numbers are not written to the blockchain.
+- Photos are read on your device. Voice uses the browser's speech service, which may send audio off the device.
+
 ## What works
 - Text commands: `send 5k to 0123456789 opay`, `balance`, `cancel`.
 - Voice input (browser speech recognition, where supported). The text lands in the box for you to check.

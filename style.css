@@ -21,15 +21,15 @@ h1 em { display: block; font-style: normal; color: var(--orange); }
 #log li.me { background: var(--lime); align-self: flex-end; }
 #log a { display: block; font-weight: 700; padding: 8px 0 2px; }
 .row { display: flex; gap: 8px; margin-top: 10px; }
-button { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 99px; min-height: 40px; padding: 6px 16px; background: var(--ink); color: #fff; }
-#mic { flex: none; display: grid; place-items: center; width: 40px; padding: 0; background: none; color: var(--ink); }
+button { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 99px; min-height: 44px; padding: 6px 16px; background: var(--ink); color: #fff; }
+#mic { flex: none; display: grid; place-items: center; width: 44px; padding: 0; background: none; color: var(--ink); }
 #mic[hidden] { display: none; }
 #mic.on { background: var(--orange); color: #fff; }
 .chips { display: flex; gap: 6px; padding: 0 10px 8px; flex-wrap: wrap; }
 .chips button { background: #fff; color: var(--ink); font-size: 13px; }
 form { display: flex; gap: 6px; padding: 10px; background: #fff; }
 #text { flex: 1; min-width: 0; font: inherit; font-size: 16px; border: 1px solid #ddd; border-radius: 99px; padding: 8px 14px; }
-.cam { display: grid; place-items: center; width: 40px; height: 40px; cursor: pointer; border-radius: 50%; position: relative; flex: none; }
+.cam { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; border-radius: 50%; position: relative; flex: none; }
 .cam input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .cam:focus-within { outline: 2px solid var(--orange); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
