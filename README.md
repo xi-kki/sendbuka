@@ -1,4 +1,4 @@
-# ChopSend
+# SendBuka
 
 Pay a food supplier from a chat. A **Stellar testnet demo**: no real money moves.
 

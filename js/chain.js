@@ -3,7 +3,7 @@ const S = () => window.StellarSdk;
 const HORIZON = 'https://horizon-testnet.stellar.org';
 const FRIENDBOT = 'https://friendbot.stellar.org';
 const USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5'; // Circle testnet USDC
-const KEY = 'chopsend.testnet.v1';
+const KEY = 'sendbuka.testnet.v1';
 const START_USDC = '100';
 
 const server = () => new (S().Horizon.Server)(HORIZON);

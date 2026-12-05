@@ -145,7 +145,7 @@ The first time can take a minute.`; }
   }
 });
 
-bubble(`Hi, I am ChopSend. I help food vendors pay suppliers from a chat.\n\n${HELP}`);
+bubble(`Hi, I am SendBuka. I help food vendors pay suppliers from a chat.\n\n${HELP}`);
 const status = bubble('Setting up your test wallet…');
 if (!window.StellarSdk) status.textContent = 'The Stellar library did not load. Check your connection and reload.';
 else connect().then(
