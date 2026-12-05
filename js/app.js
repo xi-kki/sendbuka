@@ -1,10 +1,11 @@
 import { parse, findAccount, fromSpeech, toUsdc, NGN_PER_USDC } from './parse.js';
 import * as chain from './chain.js';
+import { createVault, createTools, runAgent } from './agent.js';
 
 const $ = id => document.getElementById(id);
 const log = $('log'), form = $('form'), input = $('text'), photo = $('photo');
 const naira = n => '₦' + Math.round(n).toLocaleString('en-NG');
-const HELP = 'Type: send 5k to 0123456789 opay\nOr: balance\nOr tap the camera and send a photo of an account number.';
+const HELP = 'Type: send 5k to 0123456789 opay\nOr: save 0123456789 opay as Mama Put\nThen: pay Mama Put 3k\nOr: balance\nOr tap the camera and send a photo of an account number.';
 
 let pending = null; // { ngn, account, bank }
 let photoAccount = null;
@@ -56,6 +57,52 @@ function review() {
   actions(li);
 }
 
+const stored = (key, empty) => { try { return JSON.parse(localStorage.getItem(key)) ?? empty; } catch { return empty; } };
+const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* lasts for this tab only */ } };
+const suppliers = stored('sendbuka.suppliers', {}), history = stored('sendbuka.history', []);
+const nameFor = account => Object.keys(suppliers).find(n => suppliers[n].account === account);
+
+const vault = createVault();
+let chat = [];
+let prepared = false;
+const tools = createTools({
+  vault,
+  suppliers: () => suppliers,
+  saveSupplier: (name, s) => { suppliers[name] = s; store('sendbuka.suppliers', suppliers); },
+  history: () => history,
+  balance: async () => { await connect(); return chain.balance(); },
+  prepare: order => { closeActions(); pending = order; photoAccount = null; prepared = true; },
+  hasPending: () => !!pending
+});
+
+async function ask(messages) {
+  const r = await fetch('/api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages }) });
+  if (!r.ok) throw new Error(r.status === 429 ? 'The assistant is busy.' : 'The assistant is not available.');
+  return (await r.json()).message;
+}
+
+// Free-form messages. Account numbers are swapped for tokens before they leave the device.
+async function agent(text, fallback) {
+  const wait = bubble('Thinking…');
+  const note = photoAccount ? ` (photo account: ${vault.keep(photoAccount)})` : '';
+  const turn = [...chat, { role: 'user', content: vault.hide(text) + note }];
+  prepared = false;
+  try {
+    const reply = await runAgent({ messages: turn, tools, ask });
+    // Keep whole recent turns only, so a tool result never loses its call.
+    const starts = turn.flatMap((m, i) => (m.role === 'user' ? [i] : []));
+    chat = turn.slice(starts.at(-3) ?? 0);
+    if (JSON.stringify(chat).length > 5000) chat = [];
+    if (!prepared) bubble(vault.show(reply));
+  } catch (e) {
+    chat = [];
+    if (!prepared) bubble(`${plain(e)}\n${fallback}`);
+  } finally {
+    wait.remove();
+    if (prepared) review();
+  }
+}
+
 async function confirm() {
   if (!pending?.bank) return void bubble('Nothing to confirm yet.');
   const order = pending;
@@ -67,6 +114,8 @@ async function confirm() {
     const amount = toUsdc(order.ngn);
     if (Number(amount) > await chain.balance()) throw new Error('Not enough test USDC for that.');
     const hash = await chain.pay(amount);
+    history.push({ date: new Date().toISOString().slice(0, 10), ngn: order.ngn, account: order.account, bank: order.bank, name: nameFor(order.account) });
+    store('sendbuka.history', history.slice(-50));
     wait.remove();
     bubble(`Sent ${Number(amount).toFixed(2)} test USDC to the demo payout desk.\nBank payout of ${naira(order.ngn)} to ${order.account} (${order.bank}) is SIMULATED. No real money moved.\n`, 'bot', { href: chain.explorer(hash), label: 'View the transaction' });
   } catch (e) {
@@ -97,6 +146,12 @@ async function run(text) {
     return void bubble(`You have ${have.toFixed(2)} test USDC (about ${naira(have * NGN_PER_USDC)} at the demo rate).`);
   }
   if (cmd.type === 'help') return void bubble(HELP);
+  // Messages the fixed rules cannot read go to the agent; rule errors (limits, digits) stay.
+  if (cmd.type === 'error' && cmd.message.startsWith('I could not read')) {
+    closeActions();
+    pending = null;
+    return agent(text, cmd.message);
+  }
   if (cmd.type === 'error') {
     // A rejected payment message may be a correction: never leave the older order waiting.
     closeActions();
@@ -106,7 +161,7 @@ async function run(text) {
   }
   const amount = text.trim().match(/^₦?([\d,]+k?)$/i);
   if (photoAccount && amount) return run(`send ${amount[1]} to ${photoAccount}`);
-  bubble(`I did not get that.\n${HELP}`);
+  return agent(text, HELP);
 }
 
 async function handle(text) {
