@@ -1,0 +1,22 @@
+# ChopSend
+
+Pay a food supplier from a chat. A **Stellar testnet demo**: no real money moves.
+
+## What works
+- Text commands: `send 5k to 0123456789 opay`, `balance`, `cancel`.
+- Photo of an account number, read on the device with Tesseract.js.
+- Confirm step, then a real USDC payment on Stellar testnet with an explorer link.
+- Test wallet created and funded automatically (Friendbot, then a DEX swap to Circle testnet USDC).
+
+## What does not
+- Bank payout is simulated. It would need a licensed payout partner.
+- Account names are not checked. The rate (₦1,500 per USDC) is a fixed demo value.
+- No WhatsApp connection yet.
+- Wallet keys are kept in browser storage. Acceptable for test money only.
+
+## Run
+```
+npx serve .
+node --test
+```
+No build step.

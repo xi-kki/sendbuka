@@ -1,0 +1,154 @@
+import { parse, findAccount, toUsdc, NGN_PER_USDC } from './parse.js';
+import * as chain from './chain.js';
+
+const $ = id => document.getElementById(id);
+const log = $('log'), form = $('form'), input = $('text'), photo = $('photo');
+const naira = n => '₦' + Math.round(n).toLocaleString('en-NG');
+const HELP = 'Type: send 5k to 0123456789 opay\nOr: balance\nOr tap the camera and send a photo of an account number.';
+
+let pending = null; // { ngn, account, bank }
+let photoAccount = null;
+let wallet = null; // setup promise
+let busy = false;
+
+function bubble(text, from = 'bot', link) {
+  const li = document.createElement('li');
+  li.className = from;
+  li.textContent = text;
+  if (link) {
+    const a = document.createElement('a');
+    a.href = link.href;
+    a.textContent = link.label;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    li.append(a);
+  }
+  log.append(li);
+  log.scrollTop = log.scrollHeight;
+  return li;
+}
+
+function actions(li) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  for (const [label, value] of [['Confirm', 'yes'], ['Cancel', 'cancel']]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.addEventListener('click', () => handle(value));
+    row.append(b);
+  }
+  li.append(row);
+}
+const closeActions = () => log.querySelectorAll('.row').forEach(n => n.remove());
+
+function connect() {
+  wallet ??= chain.setup().catch(e => { wallet = null; throw e; });
+  return wallet;
+}
+
+function review() {
+  if (!pending.bank) return void bubble(`Which bank is ${pending.account}? For example: opay, gtbank, access.`);
+  const li = bubble(`Check this before you confirm:\n\nTo: ${pending.account} (${pending.bank})\nAmount: ${naira(pending.ngn)}\nYou pay: ${Number(toUsdc(pending.ngn)).toFixed(2)} test USDC\nDemo rate: ${naira(NGN_PER_USDC)} per USDC\n\nThe account name is not checked in this demo.`);
+  actions(li);
+}
+
+async function confirm() {
+  if (!pending?.bank) return void bubble('Nothing to confirm yet.');
+  const order = pending;
+  pending = null; // cleared first, so one order can never be paid twice
+  closeActions();
+  const wait = bubble('Sending on Stellar testnet…');
+  try {
+    await connect();
+    const amount = toUsdc(order.ngn);
+    if (Number(amount) > await chain.balance()) throw new Error('Not enough test USDC for that.');
+    const hash = await chain.pay(amount, `ng ${order.account}`);
+    wait.remove();
+    bubble(`Sent ${Number(amount).toFixed(2)} test USDC to the demo payout desk.\nBank payout of ${naira(order.ngn)} to ${order.account} (${order.bank}) is SIMULATED. No real money moved.\n`, 'bot', { href: chain.explorer(hash), label: 'View the transaction' });
+  } catch (e) {
+    wait.remove();
+    // A timeout can mean the payment still went through, so never claim it failed outright.
+    bubble(`${e?.response ? 'Stellar did not confirm the payment.' : e.message}\nSend "balance" to check before you try again.`);
+  }
+}
+
+async function run(text) {
+  const cmd = parse(text);
+  if (cmd.type === 'send') {
+    closeActions();
+    pending = { ngn: cmd.ngn, account: cmd.account, bank: cmd.bank };
+    photoAccount = null;
+    return review();
+  }
+  if (cmd.type === 'bank' && pending && !pending.bank) { pending.bank = cmd.bank; return review(); }
+  if (cmd.type === 'confirm') return confirm();
+  if (cmd.type === 'cancel') {
+    closeActions();
+    pending = photoAccount = null;
+    return void bubble('Cancelled. Nothing was sent.');
+  }
+  if (cmd.type === 'balance') {
+    await connect();
+    const have = await chain.balance();
+    return void bubble(`You have ${have.toFixed(2)} test USDC (about ${naira(have * NGN_PER_USDC)} at the demo rate).`);
+  }
+  if (cmd.type === 'help') return void bubble(HELP);
+  if (cmd.type === 'error') return void bubble(cmd.message);
+  const amount = text.trim().match(/^₦?([\d,]+k?)$/i);
+  if (photoAccount && amount) return run(`send ${amount[1]} to ${photoAccount}`);
+  bubble(`I did not get that.\n${HELP}`);
+}
+
+async function handle(text) {
+  if (busy || !text.trim()) return;
+  busy = true;
+  bubble(text === 'yes' ? 'Confirm' : text, 'me');
+  try { await run(text); }
+  catch (e) { bubble(e?.response ? 'Stellar testnet did not answer. Try again.' : e.message); }
+  finally { busy = false; }
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (busy) return;
+  const text = input.value;
+  input.value = '';
+  handle(text);
+});
+document.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => handle(b.dataset.say)));
+
+photo.addEventListener('change', async () => {
+  const file = photo.files[0];
+  photo.value = '';
+  if (!file || busy) return;
+  if (!window.Tesseract) return void bubble('The photo reader did not load. Type the account number instead.');
+  busy = true;
+  const wait = bubble('Reading your photo on this device…');
+  try {
+    const { data } = await window.Tesseract.recognize(file, 'eng', {
+      logger: m => { wait.textContent = `Reading your photo on this device… ${m.status} ${Math.round(m.progress * 100)}%
+The first time can take a minute.`; }
+    });
+    const account = findAccount(data.text);
+    closeActions();
+    pending = null;
+    photoAccount = account;
+    bubble(account
+      ? `I found account number ${account}. Check it against your photo.\nHow much? For example: 2k`
+      : 'I could not find exactly one 10-digit account number. Try a clearer photo or type it.');
+  } catch {
+    bubble('I could not read that photo. Type the account number instead.');
+  } finally {
+    wait.remove();
+    busy = false;
+  }
+});
+
+bubble(`Hi, I am ChopSend. I help food vendors pay suppliers from a chat.\n\n${HELP}`);
+const status = bubble('Setting up your test wallet…');
+if (!window.StellarSdk) status.textContent = 'The Stellar library did not load. Check your connection and reload.';
+else connect().then(
+  w => { status.textContent = `Test wallet ready: ${w.usdc.toFixed(2)} test USDC.\n${w.address.slice(0, 6)}…${w.address.slice(-6)}`; },
+  e => { status.textContent = `Wallet setup failed. ${e?.response ? 'Stellar testnet did not answer.' : e.message} Send "balance" to retry.`; }
+);
