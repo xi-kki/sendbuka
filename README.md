@@ -4,6 +4,7 @@ Pay a food supplier from a chat. A **Stellar testnet demo**: no real money moves
 
 ## What works
 - Text commands: `send 5k to 0123456789 opay`, `balance`, `cancel`.
+- Voice input (browser speech recognition, where supported). The text lands in the box for you to check.
 - Photo of an account number, read on the device with Tesseract.js.
 - Confirm step, then a real USDC payment on Stellar testnet with an explorer link.
 - Test wallet created and funded automatically (Friendbot, then a DEX swap to Circle testnet USDC).

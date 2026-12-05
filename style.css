@@ -22,6 +22,9 @@ h1 em { display: block; font-style: normal; color: var(--orange); }
 #log a { display: block; font-weight: 700; padding: 8px 0 2px; }
 .row { display: flex; gap: 8px; margin-top: 10px; }
 button { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 99px; min-height: 40px; padding: 6px 16px; background: var(--ink); color: #fff; }
+#mic { flex: none; display: grid; place-items: center; width: 40px; padding: 0; background: none; color: var(--ink); }
+#mic[hidden] { display: none; }
+#mic.on { background: var(--orange); color: #fff; }
 .chips { display: flex; gap: 6px; padding: 0 10px 8px; flex-wrap: wrap; }
 .chips button { background: #fff; color: var(--ink); font-size: 13px; }
 form { display: flex; gap: 6px; padding: 10px; background: #fff; }

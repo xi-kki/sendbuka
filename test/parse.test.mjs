@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parse, findAccount, toUsdc, MAX_NGN, MIN_NGN } from '../js/parse.js';
+import { parse, findAccount, fromSpeech, toUsdc, MAX_NGN, MIN_NGN } from '../js/parse.js';
 
 test('send with k suffix and bank', () => {
   assert.deepEqual(parse('Send 5k to 8123456789 opay'), { type: 'send', ngn: 5000, account: '8123456789', bank: 'OPay' });
@@ -41,4 +41,11 @@ test('findAccount refuses two different accounts', () => {
 test('toUsdc rounds to 7 decimals', () => {
   assert.equal(toUsdc(1500), '1.0000000');
   assert.equal(toUsdc(1000), '0.6666667');
+});
+test('fromSpeech joins a spoken account number and amount words', () => {
+  assert.equal(fromSpeech('Send 5 thousand naira to 012 345 6789 OPay.'), 'send 5000 naira to 0123456789 opay');
+  assert.deepEqual(parse(fromSpeech('send 2,500 naira to 0 1 2 3 4 5 6 7 8 9')), { type: 'send', ngn: 2500, account: '0123456789', bank: null });
+});
+test('fromSpeech does not join amount digits that were spoken apart', () => {
+  assert.equal(parse(fromSpeech('send 5 000 to 0123456789')).type, 'error');
 });

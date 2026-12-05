@@ -1,4 +1,4 @@
-import { parse, findAccount, toUsdc, NGN_PER_USDC } from './parse.js';
+import { parse, findAccount, fromSpeech, toUsdc, NGN_PER_USDC } from './parse.js';
 import * as chain from './chain.js';
 
 const $ = id => document.getElementById(id);
@@ -117,6 +117,24 @@ form.addEventListener('submit', e => {
   handle(text);
 });
 document.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => handle(b.dataset.say)));
+
+// Voice fills the message box; the user still presses Send, so a misheard number is never used silently.
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Speech) {
+  const mic = $('mic'), listener = new Speech();
+  let on = false;
+  listener.lang = 'en-NG';
+  const set = value => { on = value; mic.classList.toggle('on', value); mic.setAttribute('aria-pressed', value); };
+  listener.onresult = e => { input.value = fromSpeech(e.results[0][0].transcript); input.focus(); };
+  listener.onend = () => set(false);
+  listener.onerror = e => { if (e.error !== 'aborted') bubble(e.error === 'not-allowed' ? 'Microphone access is blocked in your browser.' : 'I could not hear that. Try again or type it.'); };
+  mic.addEventListener('click', () => {
+    if (on) return listener.stop();
+    set(true);
+    listener.start();
+  });
+  mic.hidden = false;
+}
 
 photo.addEventListener('change', async () => {
   const file = photo.files[0];

@@ -37,13 +37,16 @@
             <span class="sr">Add a photo of an account number</span>
             <input id="photo" type="file" accept="image/*">
           </label>
+          <button type="button" id="mic" aria-label="Speak a message" title="Speak (your browser may send audio to its speech service)" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
           <input id="text" autocomplete="off" maxlength="120" placeholder="send 5k to 0123456789 opay" aria-label="Message">
           <button type="submit">Send</button>
         </form>
       </div>
 
       <ol class="steps">
-        <li><b>Say it or snap it.</b> Type the payment, or add a photo of the account number.</li>
+        <li><b>Say it or snap it.</b> Type or speak the payment, or add a photo of the account number.</li>
         <li><b>Check it.</b> Nothing moves until you confirm.</li>
         <li><b>See the proof.</b> Each payment is a real transaction on Stellar testnet.</li>
       </ol>
@@ -51,7 +54,7 @@
 
     <section class="truth">
       <h2>What is real here</h2>
-      <p><b>Real:</b> a test wallet, test USDC and testnet transactions you can open in a block explorer. Photos are read on your device.</p>
+      <p><b>Real:</b> a test wallet, test USDC and testnet transactions you can open in a block explorer. Photos are read on your device. Voice uses your browser’s speech service, which may send audio off your device.</p>
       <p><b>Not real:</b> the bank payout, the exchange rate and the money. Account names are not checked. This is not on WhatsApp yet.</p>
     </section>
   </main>

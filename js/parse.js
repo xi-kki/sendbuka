@@ -36,6 +36,14 @@ export function parse(input) {
   return { type: 'unknown' };
 }
 
+// Tidies speech-to-text output. Only digits after "to" (the account number) are joined.
+export function fromSpeech(text) {
+  return String(text).trim().toLowerCase()
+    .replace(/[.?!]+$/, '')
+    .replace(/\b(\d+) thousand\b/g, '$1000')
+    .replace(/\bto (\d(?:[ -]?\d)*)/, (_, digits) => `to ${digits.replace(/[ -]/g, '')}`);
+}
+
 // Returns the account number only when the text holds exactly one candidate.
 export function findAccount(text) {
   const runs = String(text).match(/\d(?:[ -]?\d)*/g) ?? [];
