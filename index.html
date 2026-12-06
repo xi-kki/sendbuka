@@ -7,6 +7,8 @@
   <meta name="description" content="Type a message or snap an account number to pay a food supplier. A Stellar testnet demo. No real money moves.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ff6b35'/%3E%3C/svg%3E">
   <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,15 +22,16 @@
         <a class="cta" href="#text">Try it now</a>
       </div>
       <div class="device" id="try">
-        <div class="screen">
+        <div class="screen preset-mint">
           <div class="status" aria-hidden="true"><span>9:41</span><i></i><b></b></div>
           <div class="bar"><span class="avatar" aria-hidden="true">sb</span><div><strong>SendBuka</strong><span>payment assistant, demo</span></div></div>
           <ul id="log" aria-live="polite"></ul>
         <div class="chips">
-          <button type="button" data-say="send 5k to 0123456789 opay">Send 5k</button>
-          <button type="button" data-say="balance">Balance</button>
-          <button type="button" data-say="help">Help</button>
-        </div>
+            <button type="button" data-say="save 0123456789 opay as Mama Put">Save Mama Put</button>
+            <button type="button" data-say="pay Mama Put 3k">Pay Mama Put 3k</button>
+            <button type="button" data-say="balance">Balance</button>
+            <button type="button" data-say="help">Help</button>
+          </div>
         <form id="form">
           <label class="cam" title="Photo of an account number">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
@@ -38,7 +41,7 @@
           <button type="button" id="mic" aria-label="Speak a message" title="Speak (your browser may send audio to its speech service)" hidden>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
           </button>
-          <input id="text" autocomplete="off" maxlength="120" placeholder="send 5k to 0123456789 opay" aria-label="Message">
+          <input id="text" autocomplete="off" maxlength="120" placeholder="Message" aria-label="Message">
           <button type="submit">Send</button>
         </form>
           <div class="homebar" aria-hidden="true"></div>

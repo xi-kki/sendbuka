@@ -32,6 +32,23 @@ function bubble(text, from = 'bot', link) {
   return li;
 }
 
+const el = (tag, className, text) => { const n = document.createElement(tag); n.className = className; if (text) n.textContent = text; return n; };
+
+// A payment or receipt card. Text only goes in through textContent.
+function card(kind, title, amount, rows, note) {
+  const li = bubble('', `bot card ${kind}`);
+  const list = el('dl', 'facts');
+  for (const [term, value] of rows) { const line = el('div', ''); line.append(el('dt', '', term), el('dd', '', value)); list.append(line); }
+  li.append(el('p', 'title', title), el('p', 'amount', amount), list, el('p', 'note', note));
+  log.scrollTop = log.scrollHeight;
+  return li;
+}
+
+function waiting(text) {
+  const li = bubble(text, 'bot typing');
+  return li;
+}
+
 function actions(li) {
   const row = document.createElement('div');
   row.className = 'row';
@@ -54,7 +71,12 @@ function connect() {
 
 function review() {
   if (!pending.bank) return void bubble(`Which bank is ${pending.account}? For example: opay, gtbank, access.`);
-  const li = bubble(`Check this before you confirm:\n\nTo: ${pending.account} (${pending.bank})\nAmount: ${naira(pending.ngn)}\nYou pay: ${Number(toUsdc(pending.ngn)).toFixed(2)} test USDC\nDemo rate: ${naira(NGN_PER_USDC)} per USDC\n\nThe account name is not checked in this demo.`);
+  const name = nameFor(pending.account);
+  const li = card('review', 'Check before you confirm', naira(pending.ngn), [
+    ...(name ? [['Supplier', name.replace(/\b\p{L}/gu, c => c.toUpperCase())]] : []),
+    ['Account', pending.account], ['Bank', pending.bank],
+    ['You pay', `${Number(toUsdc(pending.ngn)).toFixed(2)} test USDC`]
+  ], `Demo rate ${naira(NGN_PER_USDC)} per USDC. The account name is not checked.`);
   actions(li);
 }
 
@@ -86,7 +108,7 @@ async function ask(messages) {
 
 // Free-form messages. Account numbers are swapped for tokens before they leave the device.
 async function agent(text, fallback) {
-  const wait = bubble('Thinking…');
+  const wait = waiting('Thinking');
   const note = photoAccount ? ` (photo account: ${vault.keep(photoAccount)})` : '';
   const turn = [...chat, { role: 'user', content: vault.hide(text) + note }];
   prepared = false;
@@ -111,7 +133,7 @@ async function confirm() {
   const order = pending;
   pending = null; // cleared first, so one order can never be paid twice
   closeActions();
-  const wait = bubble('Sending on Stellar testnet…');
+  const wait = waiting('Sending on Stellar testnet');
   try {
     await connect();
     const amount = toUsdc(order.ngn);
@@ -120,7 +142,15 @@ async function confirm() {
     history.push({ date: new Date().toISOString().slice(0, 10), ngn: order.ngn, account: order.account, bank: order.bank, name: nameFor(order.account) });
     store('sendbuka.history', history.slice(-50));
     wait.remove();
-    bubble(`Sent ${Number(amount).toFixed(2)} test USDC to the demo payout desk.\nBank payout of ${naira(order.ngn)} to ${order.account} (${order.bank}) is SIMULATED. No real money moved.\n`, 'bot', { href: chain.explorer(hash), label: 'View the transaction' });
+    const receipt = card('receipt', 'Sent on testnet', naira(order.ngn), [
+      ['To', `${order.account}, ${order.bank}`], ['Paid', `${Number(amount).toFixed(2)} test USDC to the demo payout desk`]
+    ], 'The bank payout is SIMULATED. No real money moved.');
+    const link = el('a', '', 'View the transaction');
+    link.href = chain.explorer(hash);
+    link.target = '_blank';
+    link.rel = 'noopener';
+    receipt.append(link);
+    log.scrollTop = log.scrollHeight;
   } catch (e) {
     wait.remove();
     // A timeout can mean the payment still went through, so never claim it failed outright.
@@ -209,7 +239,7 @@ photo.addEventListener('change', async () => {
   if (!file || busy) return;
   if (!window.Tesseract) return void bubble('The photo reader did not load. Type the account number instead.');
   busy = true;
-  const wait = bubble('Reading your photo on this device…');
+  const wait = waiting('Reading your photo on this device');
   try {
     const { data } = await window.Tesseract.recognize(file, 'eng', {
       logger: m => { wait.textContent = `Reading your photo on this device… ${m.status} ${Math.round(m.progress * 100)}%
@@ -230,10 +260,10 @@ The first time can take a minute.`; }
   }
 });
 
-bubble(`Hi, I am SendBuka. I help food vendors pay suppliers from a chat.\n\n${HELP}`);
-const status = bubble('Setting up your test wallet…');
+bubble('Hi, I pay your suppliers from a chat. Tap a suggestion below, or just type.');
+const status = bubble('Setting up your test wallet…', 'bot status');
 if (!window.StellarSdk) status.textContent = 'The Stellar library did not load. Check your connection and reload.';
 else connect().then(
-  w => { status.textContent = `Test wallet ready: ${w.usdc.toFixed(2)} test USDC.\n${w.address.slice(0, 6)}…${w.address.slice(-6)}`; },
+  w => { status.textContent = `Test wallet ready: ${w.usdc.toFixed(2)} test USDC`; },
   e => { status.textContent = `Wallet setup failed. ${plain(e)} Send "balance" to retry.`; }
 );
